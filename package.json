@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.95.0"
+  }
+}

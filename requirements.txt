@@ -1,0 +1,8 @@
+
+langgraph
+langchain-core
+langchain-groq
+langchain-tavily
+pydantic
+python-dotenv
+pytest

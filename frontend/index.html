@@ -1,0 +1,599 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResearchAI — AI Research Assistant</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #090d18;
+  --panel: #111827;
+  --panel2: #172033;
+  --border: #263247;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #818cf8;
+  --accent2: #6366f1;
+  --green: #34d399;
+  --red: #fb7185;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+}
+
+button, textarea { font: inherit; }
+
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 245px;
+  background: #0d1423;
+  border-right: 1px solid var(--border);
+  padding: 25px 17px;
+  position: fixed;
+  height: 100vh;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 5px 8px 38px;
+}
+
+.logo span { color: var(--accent); }
+
+.nav-label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  margin: 25px 10px 12px;
+}
+
+.nav-item {
+  padding: 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.nav-item:hover, .nav-item.active {
+  background: #202a43;
+  color: white;
+}
+
+.main {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  padding: 30px 4%;
+  max-width: 1600px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.topbar h2 { font-size: 19px; margin: 0; }
+
+.status {
+  color: var(--green);
+  font-size: 12px;
+}
+
+.hero { margin: 35px 0; }
+
+.hero h1 {
+  font-size: clamp(27px, 4vw, 38px);
+  margin-bottom: 12px;
+  letter-spacing: -1.5px;
+}
+
+.hero p { color: var(--muted); line-height: 1.7; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 23px;
+  margin-bottom: 20px;
+}
+
+.card h3 { margin-top: 0; font-size: 15px; }
+
+textarea {
+  width: 100%;
+  min-height: 125px;
+  background: #0b1220;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  resize: vertical;
+  outline: none;
+  line-height: 1.6;
+}
+
+textarea:focus { border-color: var(--accent); }
+
+button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 9px;
+  padding: 12px 19px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.primary {
+  color: white;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+.primary:hover { opacity: .85; transform: translateY(-1px); }
+
+.secondary {
+  color: white;
+  background: #263247;
+  border: 1px solid #394861;
+}
+
+.danger {
+  color: white;
+  background: #9f354c;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 13px;
+}
+
+.stat small { color: var(--muted); }
+.stat strong { display: block; font-size: 24px; margin-top: 12px; }
+
+.hidden { display: none !important; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.result-section { margin-top: 20px; }
+
+.result-section h3 { margin-bottom: 15px; }
+
+.source {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.source a { color: #a5b4fc; text-decoration: none; }
+
+.source p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+.report {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  color: #dbe4f0;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: #263247;
+  color: #c7d2fe;
+}
+
+.message {
+  padding: 13px;
+  background: #172033;
+  border-radius: 9px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.error { color: var(--red); }
+.success { color: var(--green); }
+
+.loader {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #64748b;
+  border-top-color: white;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin .8s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media(max-width: 800px) {
+  .sidebar { width: 65px; padding: 20px 8px; }
+  .logo { font-size: 15px; margin: 5px 0 35px; }
+  .logo span, .nav-label { display: none; }
+  .nav-item { font-size: 0; text-align: center; padding: 14px 4px; }
+  .main { margin-left: 65px; width: calc(100% - 65px); padding: 22px 15px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">Research<span>AI.</span></div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this)">▦ &nbsp; Dashboard</div>
+  <div class="nav-item" onclick="showPage('research',this)">✦ &nbsp; New Research</div>
+
+  <div class="nav-label">SYSTEM</div>
+  <div class="nav-item" onclick="showPage('about',this)">ⓘ &nbsp; About</div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <h2 id="pageTitle">Dashboard</h2>
+  <span class="status">● API connection available</span>
+</header>
+
+<section id="dashboardPage">
+  <div class="hero">
+    <span class="badge">AI-POWERED RESEARCH PLATFORM</span>
+    <h1>Turn complex questions into<br> structured research.</h1>
+    <p>Research, analyze, verify and generate comprehensive reports with your AI research assistant.</p>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><small>Research engine</small><strong>LangGraph</strong></div>
+    <div class="stat"><small>Web research</small><strong>Tavily</strong></div>
+    <div class="stat"><small>AI model</small><strong>Groq</strong></div>
+  </div>
+
+  <div class="card">
+    <h3>Start a new research project</h3>
+    <p class="muted">Enter a research question to begin.</p>
+    <textarea id="question" placeholder="Example: Analyze the current global AI market, major competitors, opportunities and future trends..."></textarea>
+    <div class="actions">
+      <button class="primary" onclick="startResearch()">✦ Start Research</button>
+    </div>
+  </div>
+</section>
+
+<section id="researchPage" class="hidden">
+  <div class="hero">
+    <h1>Research Workspace</h1>
+    <p>Submit a question and let the research agent investigate it.</p>
+  </div>
+
+  <div class="card">
+    <h3>Your research question</h3>
+    <textarea id="researchQuestion" placeholder="Write your research question here..."></textarea>
+    <div class="actions">
+      <button class="primary" onclick="startResearch()">Start Research →</button>
+    </div>
+  </div>
+</section>
+
+<section id="aboutPage" class="hidden">
+  <div class="hero">
+    <h1>About ResearchAI</h1>
+    <p>An AI research application powered by LangGraph, FastAPI, Groq and Tavily.</p>
+  </div>
+</section>
+
+<section id="working" class="card hidden">
+  <h3><span class="loader"></span> Research in progress</h3>
+  <p class="muted">The research agent is processing your request. This may take some time.</p>
+</section>
+
+<section id="errorBox" class="card hidden">
+  <h3 class="error">Something went wrong</h3>
+  <p id="errorText" class="muted"></p>
+</section>
+
+<section id="resultArea" class="hidden">
+
+  <div class="card">
+    <h3>Research status</h3>
+    <span id="resultStatus" class="badge"></span>
+    <p id="threadId" class="muted"></p>
+  </div>
+
+  <div id="reviewPanel" class="card hidden">
+    <h3>Human review required</h3>
+    <p class="muted">Review the agent's conflict analysis before approving the final report.</p>
+    <div id="reviewDetails"></div>
+    <textarea id="feedback" placeholder="Optional feedback or instructions for revision..."></textarea>
+    <div class="actions">
+      <button class="primary" onclick="submitReview('approve')">Approve report</button>
+      <button class="secondary" onclick="submitReview('revise')">Request revision</button>
+    </div>
+  </div>
+
+  <div id="summaryPanel" class="card result-section hidden">
+    <h3>Research summary</h3>
+    <div id="summaryContent" class="report"></div>
+  </div>
+
+  <div id="sourcesPanel" class="card result-section hidden">
+    <h3>Research sources</h3>
+    <div id="sourcesContent"></div>
+  </div>
+
+  <div id="verificationPanel" class="card result-section hidden">
+    <h3>Verification results</h3>
+    <div id="verificationContent"></div>
+  </div>
+
+  <div id="conflictPanel" class="card result-section hidden">
+    <h3>Conflict analysis</h3>
+    <div id="conflictContent" class="report"></div>
+  </div>
+
+  <div id="reportPanel" class="card result-section hidden">
+    <h3>Final research report</h3>
+    <div id="reportContent" class="report"></div>
+    <div class="actions">
+      <button class="primary" onclick="downloadReport()">↓ Download report</button>
+    </div>
+  </div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000";
+
+let currentThreadId = null;
+let currentReport = "";
+
+function showPage(page, element) {
+  document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+  if (element) element.classList.add("active");
+
+  document.getElementById("dashboardPage").classList.toggle("hidden", page !== "dashboard");
+  document.getElementById("researchPage").classList.toggle("hidden", page !== "research");
+  document.getElementById("aboutPage").classList.toggle("hidden", page !== "about");
+
+  document.getElementById("pageTitle").textContent =
+    page === "dashboard" ? "Dashboard" :
+    page === "research" ? "New Research" : "About";
+}
+
+function hideResults() {
+  ["resultArea", "errorBox", "working"].forEach(id =>
+    document.getElementById(id).classList.add("hidden")
+  );
+}
+
+function showError(message) {
+  document.getElementById("working").classList.add("hidden");
+  document.getElementById("errorBox").classList.remove("hidden");
+  document.getElementById("errorText").textContent = message;
+}
+
+async function startResearch() {
+  const question =
+    document.getElementById("question").value.trim() ||
+    document.getElementById("researchQuestion").value.trim();
+
+  if (question.length < 5) {
+    alert("Please enter a research question of at least 5 characters.");
+    return;
+  }
+
+  hideResults();
+  document.getElementById("working").classList.remove("hidden");
+
+  try {
+    const response = await fetch(`${API_URL}/api/research`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Research request failed.");
+    }
+
+    currentThreadId = data.thread_id;
+    displayResult(data);
+
+  } catch (error) {
+    showError(error.message || "Could not connect to the backend.");
+  }
+}
+
+function displayResult(data) {
+  document.getElementById("working").classList.add("hidden");
+  document.getElementById("resultArea").classList.remove("hidden");
+
+  document.getElementById("resultStatus").textContent = data.status || "Unknown";
+  document.getElementById("threadId").textContent = "Session ID: " + (data.thread_id || "");
+
+  const reviewPanel = document.getElementById("reviewPanel");
+  reviewPanel.classList.add("hidden");
+
+  if (data.status === "awaiting_review") {
+    reviewPanel.classList.remove("hidden");
+
+    const review = data.review?.[0] || {};
+    document.getElementById("reviewDetails").textContent =
+      JSON.stringify(review, null, 2);
+
+    document.getElementById("summaryPanel").classList.add("hidden");
+    document.getElementById("sourcesPanel").classList.add("hidden");
+    document.getElementById("verificationPanel").classList.add("hidden");
+    document.getElementById("conflictPanel").classList.add("hidden");
+    document.getElementById("reportPanel").classList.add("hidden");
+    return;
+  }
+
+  showPanel("summaryPanel", data.research_summary);
+  document.getElementById("summaryContent").textContent =
+    typeof data.research_summary === "string"
+      ? data.research_summary
+      : JSON.stringify(data.research_summary || {}, null, 2);
+
+  showPanel("sourcesPanel", data.sources);
+  renderSources(data.sources || []);
+
+  showPanel("verificationPanel", data.verification_results);
+  renderVerification(data.verification_results || []);
+
+  showPanel("conflictPanel", data.conflict_analysis);
+  document.getElementById("conflictContent").textContent =
+    JSON.stringify(data.conflict_analysis || {}, null, 2);
+
+  showPanel("reportPanel", data.report);
+  currentReport = data.report || "";
+  document.getElementById("reportContent").textContent = currentReport;
+}
+
+function showPanel(id, value) {
+  document.getElementById(id).classList.toggle(
+    "hidden",
+    value === undefined || value === null ||
+    (Array.isArray(value) && value.length === 0) ||
+    (typeof value === "string" && !value.trim())
+  );
+}
+
+function renderSources(sources) {
+  const container = document.getElementById("sourcesContent");
+  container.innerHTML = "";
+
+  sources.forEach(source => {
+    const div = document.createElement("div");
+    div.className = "source";
+
+    const title = document.createElement("strong");
+    title.textContent = source.title || "Untitled source";
+
+    const link = document.createElement("a");
+    link.href = source.url || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = source.url || "No URL available";
+
+    const content = document.createElement("p");
+    content.textContent = source.content || "";
+
+    div.append(title, document.createElement("br"), link, content);
+    container.appendChild(div);
+  });
+}
+
+function renderVerification(results) {
+  const container = document.getElementById("verificationContent");
+  container.innerHTML = "";
+
+  results.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.className = "source";
+    div.textContent = JSON.stringify(item, null, 2);
+    container.appendChild(div);
+  });
+}
+
+async function submitReview(decision) {
+  if (!currentThreadId) {
+    showError("Research session ID is missing.");
+    return;
+  }
+
+  const buttons = document.querySelectorAll("#reviewPanel button");
+  buttons.forEach(button => button.disabled = true);
+
+  document.getElementById("working").classList.remove("hidden");
+
+  try {
+    const response = await fetch(
+      `${API_URL}/api/research/${currentThreadId}/review`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          decision,
+          feedback: document.getElementById("feedback").value
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Review submission failed.");
+    }
+
+    document.getElementById("feedback").value = "";
+    displayResult(data);
+
+  } catch (error) {
+    showError(error.message || "Could not submit review.");
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+function downloadReport() {
+  if (!currentReport) return;
+
+  const blob = new Blob([currentReport], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "research-report.txt";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
